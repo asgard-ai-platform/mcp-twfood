@@ -1,7 +1,7 @@
-# MCP Server Template
+# MCP TWFood
 
 ## Overview
-This is a template for building MCP (Model Context Protocol) servers that expose AI-callable tools over stdio JSON-RPC 2.0. Part of the Asgard open-source ecosystem.
+MCP server for twfood.cc — Taiwan agricultural wholesale market price data. 6 AI-callable tools over stdio JSON-RPC 2.0. Public API, no authentication required.
 
 ## Setup
 ```bash
@@ -27,27 +27,28 @@ python tests/test_all_tools.py
 
 ```
 stdio (JSON-RPC 2.0)
-  → mcp_server.py (entry point, side-effect imports trigger tool registration)
-    → app.py (MCPServer singleton)
-      → tools/*_tools.py (@mcp.tool() decorated functions)
-        → connectors/*_client.py (data source connectors)
-          → auth/*.py (authentication)
-            → config/settings.py (endpoints, URL builder)
+  → mcp_server.py (entry point, side-effect import triggers tool registration)
+    → app.py (FastMCP singleton)
+      → tools/twfood_tools.py (@mcp.tool() — 6 tools)
+        → connectors/rest_client.py (HTTP GET with retry)
+          → auth/none.py (no auth — public API)
+            → config/settings.py (twfood.cc endpoints, URL builder)
 ```
 
 ### Key Patterns
-- **Singleton**: `app.py` creates the `MCPServer` instance, imported everywhere
+- **Singleton**: `app.py` creates the `FastMCP` instance, imported everywhere
 - **Decorator registration**: `@mcp.tool()` with Pydantic `Field()` for typed parameters
-- **Side-effect imports**: `mcp_server.py` imports tool modules to trigger registration
-- **Pluggable connectors**: `connectors/` — REST, RSS, Scraper, MQTT, GraphQL
-- **Pluggable auth**: `auth/` — Bearer, API Key, OAuth 2.0, None
+- **Side-effect imports**: `mcp_server.py` imports tool module to trigger registration
+- **LoopBack filters**: Trade APIs use JSON-encoded `filter` query parameter
+- **No auth**: Public API — `auth/none.py` returns empty headers
 
-### Adding a New Tool
-1. Choose the appropriate tool module in `tools/` (or create a new one)
-2. Import your connector: `from connectors.rest_client import api_get`
-3. Write the tool function with `@mcp.tool()` decorator
-4. Add the module import in `mcp_server.py` (if new module)
-5. Add a test in `tests/test_all_tools.py`
+### Tools
+1. `search_products` — Search products by name or item code
+2. `get_daily_trades` — Daily trade data (volume, avg/high/low price)
+3. `get_weekly_trades` — Weekly trade summaries
+4. `get_monthly_trades` — Monthly trade summaries
+5. `get_yearly_trades` — Yearly trade summaries (back to 1996)
+6. `get_market_history` — Cross-market volume & price comparison
 
 ### Code Conventions
 - English for all code, docstrings, and tool descriptions

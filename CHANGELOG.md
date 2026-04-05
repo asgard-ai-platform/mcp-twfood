@@ -1,12 +1,13 @@
 # Changelog
 
-## [0.1.0] - 2026-03-30
+## [0.1.0] - 2026-04-06
 
 ### Added
-- Initial MCP server template
-- Pluggable connectors: REST, RSS, Scraper, MQTT, GraphQL
-- Pluggable auth modules: Bearer, API Key, OAuth 2.0, No Auth
-- Sample tools with @mcp.tool() decorator pattern
+- Initial MCP server for twfood.cc
+- 6 AI-callable tools: search_products, get_daily_trades, get_weekly_trades, get_monthly_trades, get_yearly_trades, get_market_history
+- REST connector with retry (HTTP GET)
+- No-auth module (public API)
+- LoopBack-style JSON filter query support
+- Connection test script
 - E2E test runner
-- Connection validation script
 - Claude Code integration (.mcp.json, CLAUDE.md)

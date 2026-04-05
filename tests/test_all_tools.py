@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""E2E test runner for all MCP tools.
+"""E2E test runner for all twfood MCP tools.
 
-Runs each tool with test parameters against the live API.
-Requires valid credentials in environment variables.
+Runs each tool with test parameters against the live twfood.cc API.
+No credentials required (public API).
 
 Usage:
     python tests/test_all_tools.py
@@ -15,8 +15,7 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Import tool modules to trigger @mcp.tool() registration
-import tools.sample_tools  # noqa: F401
+import tools.twfood_tools  # noqa: F401
 
 from app import mcp
 
@@ -25,13 +24,7 @@ results = []
 
 
 def run_test(name: str, fn, **kwargs):
-    """Run a single tool test and record the result.
-
-    Args:
-        name: Display name for the test.
-        fn: Tool function to call.
-        **kwargs: Arguments to pass to the tool function.
-    """
+    """Run a single tool test and record the result."""
     print(f"\n{'='*60}")
     print(f"TEST: {name}")
     print(f"{'='*60}")
@@ -41,8 +34,8 @@ def run_test(name: str, fn, **kwargs):
         if isinstance(result, dict):
             for key, value in result.items():
                 preview = str(value)
-                if len(preview) > 100:
-                    preview = preview[:100] + "..."
+                if len(preview) > 120:
+                    preview = preview[:120] + "..."
                 print(f"    {key}: {preview}")
         results.append(("PASS", name))
     except Exception as e:
@@ -52,7 +45,6 @@ def run_test(name: str, fn, **kwargs):
 
 
 def main():
-    # Verify tool count
     tools_list = asyncio.run(mcp.list_tools())
     print(f"Registered tools: {len(tools_list)}")
     for tool in tools_list:
@@ -63,17 +55,139 @@ def main():
     print(f"{'#'*60}")
 
     # =========================================================================
-    # TODO: Replace with your actual tool tests
+    # search_products
     # =========================================================================
 
-    # Test 1: get_item
-    # run_test("get_item", tools.sample_tools.get_item, item_id="test-123")
+    # Search by Chinese name (vegetable)
+    run_test(
+        "search_products — 高麗菜 (cabbage by name)",
+        tools.twfood_tools.search_products,
+        keyword="高麗菜",
+    )
 
-    # Test 2: list_items
-    # run_test("list_items", tools.sample_tools.list_items, limit=5)
+    # Search by item code
+    run_test(
+        "search_products — LA1 (cabbage by code)",
+        tools.twfood_tools.search_products,
+        keyword="LA1",
+    )
 
-    # Test 3: get_item_summary
-    # run_test("get_item_summary", tools.sample_tools.get_item_summary, days=7)
+    # Search fruit
+    run_test(
+        "search_products — 鳳梨 (pineapple)",
+        tools.twfood_tools.search_products,
+        keyword="鳳梨",
+    )
+
+    # Search flower
+    run_test(
+        "search_products — 玫瑰 (rose)",
+        tools.twfood_tools.search_products,
+        keyword="玫瑰",
+    )
+
+    # Search with no matches
+    run_test(
+        "search_products — nonexistent product",
+        tools.twfood_tools.search_products,
+        keyword="不存在的品項xyz",
+    )
+
+    # =========================================================================
+    # get_daily_trades
+    # =========================================================================
+
+    # Cabbage daily
+    run_test(
+        "get_daily_trades — LA1 cabbage March 2026",
+        tools.twfood_tools.get_daily_trades,
+        item_code="LA1",
+        start_date="2026/03/01",
+    )
+
+    # Pineapple daily
+    run_test(
+        "get_daily_trades — B2 pineapple March 2026",
+        tools.twfood_tools.get_daily_trades,
+        item_code="B2",
+        start_date="2026/03/01",
+    )
+
+    # =========================================================================
+    # get_weekly_trades
+    # =========================================================================
+
+    # Cabbage weekly
+    run_test(
+        "get_weekly_trades — LA1 cabbage 2026",
+        tools.twfood_tools.get_weekly_trades,
+        item_code="LA1",
+        start_date="2026/01/01",
+    )
+
+    # Banana weekly
+    run_test(
+        "get_weekly_trades — A1 banana 2026",
+        tools.twfood_tools.get_weekly_trades,
+        item_code="A1",
+        start_date="2026/01/01",
+    )
+
+    # =========================================================================
+    # get_monthly_trades
+    # =========================================================================
+
+    # Cabbage monthly
+    run_test(
+        "get_monthly_trades — LA1 cabbage from 2025",
+        tools.twfood_tools.get_monthly_trades,
+        item_code="LA1",
+        start_date="2025/01/01",
+    )
+
+    # Strawberry monthly
+    run_test(
+        "get_monthly_trades — N1 strawberry from 2025",
+        tools.twfood_tools.get_monthly_trades,
+        item_code="N1",
+        start_date="2025/01/01",
+    )
+
+    # =========================================================================
+    # get_yearly_trades
+    # =========================================================================
+
+    # Cabbage yearly (back to 1996)
+    run_test(
+        "get_yearly_trades — LA1 cabbage (historical)",
+        tools.twfood_tools.get_yearly_trades,
+        item_code="LA1",
+    )
+
+    # Guava yearly
+    run_test(
+        "get_yearly_trades — P1 guava (historical)",
+        tools.twfood_tools.get_yearly_trades,
+        item_code="P1",
+    )
+
+    # =========================================================================
+    # get_market_history
+    # =========================================================================
+
+    # Cabbage cross-market
+    run_test(
+        "get_market_history — LA1 cabbage (cross-market)",
+        tools.twfood_tools.get_market_history,
+        item_code="LA1",
+    )
+
+    # Pineapple cross-market
+    run_test(
+        "get_market_history — B2 pineapple (cross-market)",
+        tools.twfood_tools.get_market_history,
+        item_code="B2",
+    )
 
     # =========================================================================
     # Summary

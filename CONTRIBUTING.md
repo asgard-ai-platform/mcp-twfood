@@ -1,22 +1,20 @@
 # Contributing
 
-Thank you for contributing to this MCP Server!
+Thank you for contributing to MCP TWFood!
 
 ## Setup
 
 ```bash
-git clone https://github.com/asgard-ai-platform/mcp-{service}.git
-cd mcp-{service}
+git clone https://github.com/asgard-ai-platform/mcp-twfood.git
+cd mcp-twfood
 uv venv && source .venv/bin/activate
 uv pip install -e .
-cp .env.example .env
-# Edit .env with your credentials
 ```
 
 ## Adding a New Tool
 
-1. **Choose module**: Pick an existing file in `tools/` or create a new `tools/{domain}_tools.py`
-2. **Import helpers**: `from connectors.rest_client import api_get, fetch_all_pages`
+1. **Edit** `tools/twfood_tools.py` (or create a new `tools/{domain}_tools.py`)
+2. **Import helpers**: `from connectors.rest_client import api_get`
 3. **Write the tool**:
    ```python
    from app import mcp
@@ -24,10 +22,10 @@ cp .env.example .env
 
    @mcp.tool()
    def my_new_tool(
-       param: str = Field(description="What this param does"),
+       item_code: str = Field(description="Product item code"),
    ) -> dict:
        """What this tool does — shown in MCP tools/list."""
-       data = api_get("endpoint_key", path_params={"id": param})
+       data = api_get("endpoint_key", params={...})
        return {"result": data}
    ```
 4. **Register**: If you created a new module, add `import tools.{module}  # noqa: F401` in `mcp_server.py`
@@ -40,13 +38,13 @@ cp .env.example .env
 - Use connector helpers from `connectors/` — never call `requests` directly in tool functions
 - All tools return `dict`
 - Use Pydantic `Field()` for parameter descriptions
-- Only add dependencies that your connector type requires
+- Trade data tools use LoopBack-style JSON filter in query params
 
 ## Testing
 
-All tests run against the live API:
+All tests run against the live twfood.cc API (no credentials needed):
 ```bash
-python scripts/auth/test_connection.py   # Validate credentials
+python scripts/auth/test_connection.py   # Validate connectivity
 python tests/test_all_tools.py           # Run all tool tests
 ```
 

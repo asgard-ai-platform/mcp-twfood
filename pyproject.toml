@@ -1,12 +1,11 @@
 [build-system]
 requires = ["setuptools>=68.0"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
 
 [project]
-# TODO: Replace {service} with your service name (e.g., "mcp-ecpay")
-name = "mcp-{service}"
+name = "mcp-twfood"
 version = "0.1.0"
-description = "MCP Server for {Service Name} — AI-callable tools via Model Context Protocol"
+description = "MCP Server for twfood.cc — 6 AI-callable tools for Taiwan agricultural wholesale market price data"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -14,28 +13,41 @@ authors = [
     {name = "Asgard AI Platform", email = "dev@asgard.ai"},
 ]
 
-# Base dependencies (always required)
+keywords = [
+    "mcp",
+    "mcp-server",
+    "ai-tools",
+    "taiwan",
+    "agriculture",
+    "wholesale-market",
+    "price-data",
+    "twfood",
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+]
+
 dependencies = [
     "requests>=2.31.0",
     "mcp>=1.0.0",
 ]
 
-# ---------------------------------------------------------------------------
-# Connector-specific dependencies — uncomment what you need:
-# ---------------------------------------------------------------------------
-# RSS connector:
-#   "feedparser>=6.0.0",
-#
-# Scraper connector:
-#   "beautifulsoup4>=4.12.0",
-#
-# MQTT connector:
-#   "paho-mqtt>=2.0.0",
-# ---------------------------------------------------------------------------
+[project.urls]
+Homepage = "https://github.com/asgard-ai-platform/mcp-twfood"
+Repository = "https://github.com/asgard-ai-platform/mcp-twfood"
+Issues = "https://github.com/asgard-ai-platform/mcp-twfood/issues"
 
 [project.scripts]
-# TODO: Replace {service} with your service name
-mcp-service = "mcp_server:main"
+mcp-twfood = "mcp_server:main"
 
 [tool.setuptools]
 py-modules = ["mcp_server", "app"]

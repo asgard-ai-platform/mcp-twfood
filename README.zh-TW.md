@@ -1,110 +1,295 @@
-# MCP Server 範本
+# MCP TWFood
 
-建構 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 伺服器的可重用範本，將 AI 可呼叫的工具暴露給 AI 客戶端。[Asgard AI Platform](https://github.com/asgard-ai-platform) 開源生態系的一部分。
+[![PyPI version](https://img.shields.io/pypi/v/mcp-twfood)](https://pypi.org/project/mcp-twfood/)
+[![Python](https://img.shields.io/pypi/pyversions/mcp-twfood)](https://pypi.org/project/mcp-twfood/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
+[![GitHub stars](https://img.shields.io/github/stars/asgard-ai-platform/mcp-twfood)](https://github.com/asgard-ai-platform/mcp-twfood/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/asgard-ai-platform/mcp-twfood)](https://github.com/asgard-ai-platform/mcp-twfood/issues)
+[![GitHub last commit](https://img.shields.io/github/last-commit/asgard-ai-platform/mcp-twfood)](https://github.com/asgard-ai-platform/mcp-twfood/commits/main)
+
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) 伺服器，串接 **twfood.cc** — 台灣農產品批發市場即時行情資料平台。提供 6 個 AI 可呼叫工具，搜尋品項、查詢每日/每週/每月/每年交易資料，以及跨市場價格比較。
 
 [English](README.md)
 
 ## 功能特色
 
-- **stdio JSON-RPC 2.0** — 標準 MCP 傳輸協定
-- **`@mcp.tool()` 裝飾器** — Pydantic 型別化工具註冊
-- **可插拔連接器** — REST、RSS、Scraper、MQTT、GraphQL
-- **可插拔認證** — Bearer Token、API Key、OAuth 2.0、無認證
-- **E2E 測試** — 即時 API 測試執行器
-- **Claude Code 整合** — `.mcp.json` 自動發現 + `CLAUDE.md`
+- **6 個 MCP 工具** — 品項搜尋、4 種時間粒度交易查詢、跨市場比較
+- **無需認證** — 使用 twfood.cc 公開 API，無需任何憑證
+- **歷史資料** — 年度彙總可追溯至 1996 年
+- **16+ 批發市場** — 跨市場交易量與價格比較
+- **2,000+ 品項** — 蔬菜、水果、花卉、進口品
 
-## 如何使用此範本
+## 前置需求
 
-1. 在 GitHub 上點擊 **「Use this template」**（或 Fork 此 Repo）
-2. 重新命名為 `mcp-{你的服務}` （例如 `mcp-ecpay`）
-3. **選擇連接器** — 保留 `connectors/` 中需要的，刪除其餘
-4. **選擇認證** — 保留 `auth/` 中需要的，刪除其餘
-5. **設定** — 更新 `config/settings.py` 的 API 端點
-6. **建構工具** — 用你的實際工具替換 `tools/sample_tools.py`
-7. **更新元資料** — `pyproject.toml`、`.mcp.json`、`.env.example`、README
+- Python 3.10+
+- 無需 API 憑證（公開資料）
+
+## 安裝
+
+### 從 PyPI
+
+```bash
+pip install mcp-twfood
+```
+
+### 使用 uvx（免安裝）
+
+```bash
+uvx mcp-twfood
+```
+
+### 從原始碼
+
+```bash
+git clone https://github.com/asgard-ai-platform/mcp-twfood.git
+cd mcp-twfood
+uv venv && source .venv/bin/activate
+uv pip install -e .
+```
 
 ## 快速開始
 
 ```bash
-# 環境設定
-uv venv && source .venv/bin/activate
-uv pip install -e .
-
-# 設定認證
-cp .env.example .env
-# 編輯 .env 填入你的 API 認證資訊
-
 # 測試連線
 python scripts/auth/test_connection.py
 
-# 啟動伺服器
+# 執行所有工具測試
+python tests/test_all_tools.py
+
+# 啟動 MCP 伺服器
 python mcp_server.py
 ```
 
-## 專案結構
+## 使用方式
 
-```
-mcp-{service}/
-├── app.py                  # MCPServer 單例
-├── mcp_server.py           # 入口（stdio 傳輸）
-├── config/settings.py      # API 端點、URL 建構、認證委派
-├── connectors/             # 資料來源連接器（選一個）
-│   ├── rest_client.py      #   HTTP REST（含重試＋分頁）
-│   ├── rss_client.py       #   RSS/Atom 訂閱解析
-│   ├── scraper_client.py   #   網頁爬取（BeautifulSoup）
-│   ├── mqtt_client.py      #   MQTT（IoT / 工業）
-│   └── graphql_client.py   #   GraphQL（Relay 分頁）
-├── auth/                   # 認證模組（選一個）
-│   ├── bearer.py           #   Bearer Token
-│   ├── api_key.py          #   API Key（Header 或 Query Param）
-│   ├── oauth2.py           #   OAuth 2.0 客戶端憑證
-│   └── none.py             #   無認證（公開 API）
-├── tools/                  # 你的 MCP 工具
-│   └── sample_tools.py     #   範例工具（請替換）
-├── tests/test_all_tools.py # E2E 測試執行器
-└── scripts/auth/test_connection.py
+### Claude Desktop
+
+新增至 `~/Library/Application Support/Claude/claude_desktop_config.json`：
+
+```json
+{
+  "mcpServers": {
+    "twfood": {
+      "command": "python",
+      "args": ["/path/to/mcp-twfood/mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "/path/to/mcp-twfood"
+      }
+    }
+  }
+}
 ```
 
-## 連接器
+### Claude Code
 
-| 連接器 | 用途 | 額外依賴 |
-|--------|------|----------|
-| `rest_client.py` | REST API（大多數服務） | 無（使用 `requests`） |
-| `rss_client.py` | RSS/Atom 訂閱（新聞、部落格） | `feedparser` |
-| `scraper_client.py` | 網頁爬取（論壇、公開頁面） | `beautifulsoup4` |
-| `mqtt_client.py` | IoT / 工業（MQTT Broker） | `paho-mqtt` |
-| `graphql_client.py` | GraphQL API（Meta 等） | 無（使用 `requests`） |
+開啟專案目錄時會自動發現 `.mcp.json`。
 
-## 認證模組
+### Cursor
 
-| 模組 | 模式 | 環境變數 |
-|------|------|----------|
-| `bearer.py` | `Authorization: Bearer <token>` | `SERVICE_API_TOKEN` |
-| `api_key.py` | Header 或 Query Param | `SERVICE_API_KEY` |
-| `oauth2.py` | 客戶端憑證 + 自動刷新 | `SERVICE_CLIENT_ID`、`SERVICE_CLIENT_SECRET` |
-| `none.py` | 無認證 | （無） |
+新增至 Cursor MCP 設定：
 
-## 新增工具
-
-```python
-from app import mcp
-from pydantic import Field
-from connectors.rest_client import api_get
-
-@mcp.tool()
-def get_order(
-    order_id: str = Field(description="要查詢的訂單 ID"),
-) -> dict:
-    """取得特定訂單的詳細資訊。"""
-    return api_get("order_detail", path_params={"order_id": order_id})
+```json
+{
+  "mcpServers": {
+    "twfood": {
+      "command": "python",
+      "args": ["/path/to/mcp-twfood/mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "/path/to/mcp-twfood"
+      }
+    }
+  }
+}
 ```
 
-## 測試
+## 使用範例
+
+### 「我想知道上週高麗菜的批發價格」
+
+> **你：** 我想知道上週高麗菜的批發價格
+
+**AI 呼叫：**
+
+```
+search_products(keyword="高麗菜")
+```
+
+找到品項代碼 `LA1`，接著：
+
+```
+get_weekly_trades(item_code="LA1", start_date="2026/03/24")
+```
+
+**結果：** `SUCCESS` — 上週（第 14 週）高麗菜平均 **6.47 元/公斤**，總交易量 4,041,510 公斤。三月初以來價格從 5.76 元逐步上漲。
+
+---
+
+### 「全台各批發市場的高麗菜行情比較」
+
+> **你：** 全台各批發市場的高麗菜行情比較
+
+**AI 呼叫：**
+
+```
+get_market_history(item_code="LA1")
+```
+
+**結果：** `SUCCESS` — 回傳 17 個市場的交易量與價格時間序列。例如台北二平均 7.2 元/公斤，西螺鎮平均 5.1 元/公斤 — 地區差價一目瞭然。
+
+---
+
+### 「三月份金鑽鳳梨每天的批發價多少？」
+
+> **你：** 三月份金鑽鳳梨每天的批發價多少？
+
+**AI 呼叫：**
+
+```
+get_daily_trades(item_code="B2", start_date="2026/03/01")
+```
+
+**結果：** `SUCCESS` — 33 筆日資料。3/1：均價 28.02，最高 36.75，最低 20.02 元/公斤，交易量 126,913 公斤。整月價格在 20–37 元之間波動。
+
+---
+
+### 「草莓歷年來的價格變化？」
+
+> **你：** 草莓歷年來的價格變化？
+
+**AI 呼叫：**
+
+```
+get_yearly_trades(item_code="N1")
+```
+
+**結果：** `SUCCESS` — 自 1996 年起共 31 年資料。2000 年代初約 40 元/公斤，近年攀升至 80–98 元（2022: 97.8, 2023: 80.73, 2024: 81.86, 2025: 94.23 元/公斤）。
+
+---
+
+### 「香蕉近一年的月度走勢」
+
+> **你：** 香蕉近一年的月度走勢
+
+**AI 呼叫：**
+
+```
+get_monthly_trades(item_code="A1", start_date="2025/04/01")
+```
+
+**結果：** `SUCCESS` — 12 筆月度彙總，清楚呈現季節性價量變化，適合了解供應週期與採購規劃。
+
+---
+
+### 「有哪些鳳梨品種？」
+
+> **你：** 有哪些鳳梨品種？
+
+**AI 呼叫：**
+
+```
+search_products(keyword="鳳梨")
+```
+
+**結果：** `SUCCESS` — 找到 7 個品種：鳳梨-開英 (B1)、**鳳梨-金鑽鳳梨 (B2)**、鳳梨-香水鳳梨 (B3)、鳳梨-鳳梨花 (B4)、鳳梨-蜜鳳梨 (B5)、鳳梨-其他 (B9)，以及釋迦-鳳梨釋迦 (32)。
+
+---
+
+### 「最近蒜頭貴不貴？」
+
+> **你：** 最近蒜頭貴不貴？幫我查一下
+
+**AI 呼叫：**
+
+```
+search_products(keyword="蒜頭")
+```
+
+找到「大蒜-蒜頭」代碼 `SG5`，接著：
+
+```
+get_daily_trades(item_code="SG5", start_date="2026/03/01")
+```
+
+**結果：** `SUCCESS` — 回傳每日價格，可與近期趨勢比較，判斷現在買划不划算。
+
+---
+
+### 「哪個批發市場的高麗菜最便宜？」
+
+> **你：** 哪個批發市場的高麗菜最便宜？
+
+**AI 呼叫：**
+
+```
+get_market_history(item_code="LA1")
+```
+
+**結果：** `SUCCESS` — AI 分析 17 個市場的價格時間序列，找出價格持續較低的市場。中南部市場（如西螺鎮、溪湖鎮）通常比台北二便宜。
+
+## 工具列表
+
+| 工具 | 說明 | 參數 |
+|------|------|------|
+| `search_products` | 搜尋 2,000+ 品項（依名稱或代碼） | `keyword` |
+| `get_daily_trades` | 每日交易資料（交易量、均/高/低價） | `item_code`, `start_date` |
+| `get_weekly_trades` | 每週交易彙總 | `item_code`, `start_date` |
+| `get_monthly_trades` | 每月交易彙總 | `item_code`, `start_date` |
+| `get_yearly_trades` | 每年交易彙總（可追溯至 1996） | `item_code` |
+| `get_market_history` | 跨市場交易量與價格比較（約 17 市場） | `item_code` |
+
+## 品項代碼參考
+
+| 分類 | 前綴 | 範例 |
+|------|------|------|
+| 葉菜類 | `LA` | LA1（高麗菜） |
+| 豆菜類 | `FB` | FB1 |
+| 香辛類 | `SA` | SA3 |
+| 果��類 | `FJ` | FJ3 |
+| 莖菜類 | `SB` | SB2 |
+| 水果 | 各式 | A1（香蕉）、B2（鳳梨）、P1（芭樂）、N1（草莓） |
+| 玫瑰 | `FR` | FR102 |
+| 進口玫瑰 | `IR` | IR101 |
+
+使用 `search_products` 可查詢任何品項的確切代碼。
+
+## 架構
+
+```
+stdio (JSON-RPC 2.0)
+  → mcp_server.py（入口）
+    → app.py（FastMCP 單例）
+      → tools/twfood_tools.py（@mcp.tool() — 6 個工具）
+        → connectors/rest_client.py（HTTP GET + 重試）
+          → auth/none.py（無認證 — 公開 API）
+            → config/settings.py（twfood.cc 端點）
+```
+
+## 發布至 PyPI
+
+本專案使用 GitHub Actions 自動發布至 PyPI。
+
+### 設定（僅需一次）
+
+1. **PyPI Trusted Publisher** — 前往 [pypi.org/manage/account/publishing](https://pypi.org/manage/account/publishing/) 新增：
+   - PyPI 專案名稱：`mcp-twfood`
+   - Owner：`asgard-ai-platform`
+   - Repository：`mcp-twfood`
+   - Workflow name：`publish.yml`
+   - Environment name：`pypi`
+
+2. **GitHub Environment** — Repo Settings > Environments > 新增 `pypi` 環境
+
+### 發布
 
 ```bash
-python scripts/auth/test_connection.py   # 驗證認證資訊
-python tests/test_all_tools.py           # 執行所有工具 E2E 測試
+# 建立 tag 與 release — 自動觸發發布流程
+gh release create v0.1.0 --title "v0.1.0 - Initial Release" --notes "初始版本，提供 6 個台灣農產品批發市場行情查詢工具"
 ```
+
+## 貢獻
+
+請參閱 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 授權
 
@@ -112,4 +297,4 @@ MIT License — 詳見 [LICENSE](LICENSE)。
 
 ## Asgard 生態系
 
-此範本驅動 63+ 個 MCP 伺服器，連接 AI 至電商、金融、政府開放資料、IoT、社群媒體等真實世界服務。查看完整 [Asgard AI Platform](https://github.com/asgard-ai-platform)。
+此伺服器是 [Asgard AI Platform](https://github.com/asgard-ai-platform) 開源生態系的一部分，連接 AI 至電商、金融、政府開放資料、IoT、社群媒體等真實世界服務。
