@@ -245,7 +245,7 @@ get_market_history(item_code="LA1")
 | 葉菜類 | `LA` | LA1（高麗菜） |
 | 豆菜類 | `FB` | FB1 |
 | 香辛類 | `SA` | SA3 |
-| 果��類 | `FJ` | FJ3 |
+| 果菜類 | `FJ` | FJ3 |
 | 莖菜類 | `SB` | SB2 |
 | 水果 | 各式 | A1（香蕉）、B2（鳳梨）、P1（芭樂）、N1（草莓） |
 | 玫瑰 | `FR` | FR102 |
@@ -291,9 +291,23 @@ gh release create v0.1.0 --title "v0.1.0 - Initial Release" --notes "初始版�
 
 請參閱 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+## 資料來源與致謝
+
+本 MCP 伺服器的資料來自 [**twfood.cc（當季好蔬果）**](https://www.twfood.cc/)，一個結合大數據與資料視覺化技術的台灣農產品批發市場即時價格資料平台。
+
+- **網站：** https://www.twfood.cc/
+- **資料授權：** 價格相關圖表採用 [Creative Commons BY-NC-ND 4.0 國際授權條款](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **資料來源：** 台灣批發市場交易紀錄（蔬菜、水果、花卉）
+
+誠摯感謝 **twfood.cc（當季好蔬果）** 團隊將珍貴的農產品市場資料公開供大眾使用。他們的努力讓台灣農產品批發市場的資訊更加透明，惠及農民、貿易商、研究者與消費者。
+
+> **注意：** 本專案為獨立的開源 MCP 伺服器，與 twfood.cc 無官方隸屬或背書關係。使用透過本伺服器取得的資料時，請遵守其資料授權條款。
+
 ## 授權
 
 MIT License — 詳見 [LICENSE](LICENSE)。
+
+MIT 授權僅適用於本 MCP 伺服器的原始碼。透過 twfood.cc 存取的農產品市場資料受其 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) 授權條款約束。
 
 ## Asgard 生態系
 

@@ -291,9 +291,23 @@ gh release create v0.1.0 --title "v0.1.0 - Initial Release" --notes "Initial rel
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Data Source & Acknowledgements
+
+This MCP server retrieves data from [**twfood.cc (當季好蔬果)**](https://www.twfood.cc/), a Taiwan agricultural wholesale market real-time price data platform that combines big data and data visualization technologies.
+
+- **Website:** https://www.twfood.cc/
+- **Data license:** Price-related charts are licensed under [Creative Commons BY-NC-ND 4.0 International](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Data source:** Taiwan wholesale market transaction records (vegetables, fruits, flowers)
+
+We sincerely thank the **twfood.cc** team for making this valuable agricultural market data publicly accessible. Their work enables transparency in Taiwan's agricultural wholesale market and benefits farmers, traders, researchers, and consumers.
+
+> **Note:** This project is an independent open-source MCP server and is not officially affiliated with or endorsed by twfood.cc. Please respect the data license terms when using the data retrieved through this server.
+
 ## License
 
 MIT License — see [LICENSE](LICENSE) for details.
+
+The MIT license applies to the source code of this MCP server only. The agricultural market data accessed through twfood.cc is subject to its own [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) license terms.
 
 ## Part of the Asgard Ecosystem
 
