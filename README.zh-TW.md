@@ -25,21 +25,21 @@
 - Python 3.10+
 - 無需 API 憑證（公開資料）
 
-## 安裝
+## 快速開始
 
-### 從 PyPI
+### 安裝
 
 ```bash
 pip install mcp-twfood
 ```
 
-### 使用 uvx（免安裝）
+或使用 uvx（免安裝）：
 
 ```bash
 uvx mcp-twfood
 ```
 
-### 從原始碼
+或從原始碼安裝：
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-twfood.git
@@ -48,24 +48,17 @@ uv venv && source .venv/bin/activate
 uv pip install -e .
 ```
 
-## 快速開始
+### 搭配 Claude Code
+
+開啟專案目錄時會自動發現 `.mcp.json`。也可以透過 Claude CLI 加入伺服器：
 
 ```bash
-# 測試連線
-python scripts/auth/test_connection.py
-
-# 執行所有工具測試
-python tests/test_all_tools.py
-
-# 啟動 MCP 伺服器
-python mcp_server.py
+claude mcp add --transport stdio twfood -- mcp-twfood
 ```
 
-## 使用方式
+### 搭配 Claude Desktop
 
-### Claude Desktop
-
-新增至 `~/Library/Application Support/Claude/claude_desktop_config.json`：
+從原始碼 checkout 使用時，新增至 `~/Library/Application Support/Claude/claude_desktop_config.json`：
 
 ```json
 {
@@ -81,11 +74,7 @@ python mcp_server.py
 }
 ```
 
-### Claude Code
-
-開啟專案目錄時會自動發現 `.mcp.json`。
-
-### Cursor
+### 搭配 Cursor
 
 新增至 Cursor MCP 設定：
 
@@ -101,6 +90,19 @@ python mcp_server.py
     }
   }
 }
+```
+
+### 驗證與啟動
+
+```bash
+# Test connection
+python scripts/auth/test_connection.py
+
+# Run all tool tests
+python tests/test_all_tools.py
+
+# Start MCP server
+python mcp_server.py
 ```
 
 ## 使用範例
@@ -227,7 +229,7 @@ get_market_history(item_code="LA1")
 
 **結果：** `SUCCESS` — AI 分析 17 個市場的價格時間序列，找出價格持續較低的市場。中南部市場（如西螺鎮、溪湖鎮）通常比台北二便宜。
 
-## 工具列表
+## 工具（6）
 
 | 工具 | 說明 | 參數 |
 |------|------|------|
