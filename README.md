@@ -12,7 +12,7 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server for *
 
 [繁體中文](README.zh-TW.md)
 
-## Features
+## What This Does
 
 - **6 MCP tools** — Search products, query trade data at 4 time granularities, cross-market comparison
 - **No authentication** — Uses public twfood.cc APIs, no credentials needed
@@ -25,21 +25,21 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server for *
 - Python 3.10+
 - No API credentials required (public data)
 
-## Installation
+## Quick Start
 
-### From PyPI
+### Install
 
 ```bash
 pip install mcp-twfood
 ```
 
-### Using uvx (no install)
+Or use uvx (no install):
 
 ```bash
 uvx mcp-twfood
 ```
 
-### From source
+Or from source:
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-twfood.git
@@ -48,24 +48,17 @@ uv venv && source .venv/bin/activate
 uv pip install -e .
 ```
 
-## Quick Start
+### Use with Claude Code
+
+The `.mcp.json` file is auto-discovered when you open the project directory. Or add the server via the Claude CLI:
 
 ```bash
-# Test connection
-python scripts/auth/test_connection.py
-
-# Run all tool tests
-python tests/test_all_tools.py
-
-# Start MCP server
-python mcp_server.py
+claude mcp add --transport stdio twfood -- mcp-twfood
 ```
 
-## Usage
+### Use with Claude Desktop
 
-### Claude Desktop
-
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+From a source checkout, add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 {
@@ -81,11 +74,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 }
 ```
 
-### Claude Code
-
-The `.mcp.json` file is auto-discovered when you open the project directory.
-
-### Cursor
+### Use with Cursor
 
 Add to Cursor MCP settings:
 
@@ -101,6 +90,19 @@ Add to Cursor MCP settings:
     }
   }
 }
+```
+
+### Verify and Run
+
+```bash
+# Test connection
+python scripts/auth/test_connection.py
+
+# Run all tool tests
+python tests/test_all_tools.py
+
+# Start MCP server
+python mcp_server.py
 ```
 
 ## Usage Examples
@@ -227,7 +229,7 @@ get_market_history(item_code="LA1")
 
 **Result:** `SUCCESS` — AI analyzes the price time series across 17 markets and identifies the markets with consistently lower prices. Southern and central markets (e.g., 西螺鎮, 溪湖鎮) tend to have lower prices than 台北二.
 
-## Tools Reference
+## Tools (6)
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
